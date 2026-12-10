@@ -7,24 +7,24 @@
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 <style>
 :root{
-  --bg:#eef3f1;--card:#fff;--ink:#1f2a27;--muted:#69766f;--line:#d9e2de;
-  --brand:#1f8a70;--brand-d:#156650;--ink-on:#fff;
-  --grad1:linear-gradient(135deg,#2bb38f 0%,#1f8a70 60%,#17684f 100%);
-  --grad2:linear-gradient(90deg,#17684f 0%,#1f8a70 100%);
+  --bg:#fdf1e3;--card:#fffdf9;--ink:#3b2a1e;--muted:#8a7461;--line:#f0dcc6;
+  --brand:#e0782f;--brand-d:#b85a1a;--ink-on:#fff;
+  --grad1:linear-gradient(135deg,#ffc58a 0%,#f4a259 45%,#e0782f 100%);
+  --grad2:linear-gradient(90deg,#c8642a 0%,#e0782f 100%);
   --bad:#c93a25;--badbg:#fde4df;--ok:#2f7a47;--okbg:#e2f2e6;--warn:#a26a00;--warnbg:#fff1cf;
   --bed:#6a4bc4;--bedbg:#ece6fb;--cloth:#c2410c;--clothbg:#ffe8da;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23e8b98a' fill-opacity='.22'%3E%3Cg transform='translate(28 30) rotate(-20)'%3E%3Cellipse cx='0' cy='8' rx='9' ry='7.5'/%3E%3Ccircle cx='-9' cy='-4' r='3.6'/%3E%3Ccircle cx='-3' cy='-9' r='3.6'/%3E%3Ccircle cx='4' cy='-9' r='3.6'/%3E%3Ccircle cx='10' cy='-4' r='3.6'/%3E%3C/g%3E%3Cg transform='translate(100 98) rotate(18)'%3E%3Cellipse cx='0' cy='8' rx='9' ry='7.5'/%3E%3Ccircle cx='-9' cy='-4' r='3.6'/%3E%3Ccircle cx='-3' cy='-9' r='3.6'/%3E%3Ccircle cx='4' cy='-9' r='3.6'/%3E%3Ccircle cx='10' cy='-4' r='3.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font-size:16px;line-height:1.5}
 button,input,select{font:inherit}
 .mono{font-family:Consolas,"Courier New",monospace;letter-spacing:.3px}
 .muted{color:var(--muted)}
 .num-r{text-align:right;font-variant-numeric:tabular-nums}
 small{color:var(--muted);font-weight:400}
 
-.top{position:sticky;top:0;z-index:50;background:var(--grad1);color:var(--ink-on);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.top{position:sticky;top:0;z-index:50;background:var(--grad1);color:#4a2511;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .top-row{display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap;max-width:1200px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0}
 .logo{font-size:28px;line-height:1}
@@ -32,24 +32,24 @@ small{color:var(--muted);font-weight:400}
 .sub{font-size:12px;opacity:.85}
 .scanbar{flex:1;display:flex;gap:6px;min-width:240px}
 .scanbar input{flex:1;font-size:19px;padding:9px 12px;border:3px solid transparent;border-radius:10px;outline:none;min-width:0;background:#fff;color:var(--ink)}
-.scanbar input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.45)}
-.scanbar button{border:0;border-radius:10px;background:#0f4d3b;color:#fff;font-weight:700;padding:0 16px;cursor:pointer}
+.scanbar input:focus{border-color:#fff3c4;box-shadow:0 0 0 3px rgba(255,243,196,.6)}
+.scanbar button{border:0;border-radius:10px;background:#6b3a1e;color:#fff;font-weight:700;padding:0 16px;cursor:pointer}
 nav{background:var(--grad2)}
 .nav-in{display:flex;gap:2px;overflow-x:auto;padding:0 8px;scrollbar-width:none;max-width:1200px;margin:0 auto}
 .nav-in::-webkit-scrollbar{display:none}
-nav a{color:#d6efe7;text-decoration:none;padding:8px 12px;white-space:nowrap;font-size:15px;border-bottom:3px solid transparent}
-nav a.active{color:#fff;border-bottom-color:#ffd54f;font-weight:700}
+nav a{color:#ffe6cf;text-decoration:none;padding:8px 12px;white-space:nowrap;font-size:15px;border-bottom:3px solid transparent}
+nav a.active{color:#fff;border-bottom-color:#fff3c4;font-weight:700}
 
 main{max-width:1200px;margin:0 auto;padding:16px 14px 80px}
 h2{margin:4px 0 14px;font-size:22px}
 h3{margin:0 0 10px;font-size:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
-.card.hint{background:#f4fbf8;border-color:#bfe3d6}
+.card.hint{background:#fff6e8;border-color:#f6cf9f}
 .notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:var(--warnbg);border:1px solid #f0d78a;margin-bottom:14px}
 .notice.bad{background:var(--badbg);border-color:#f3b8ad}
 .notice .grow{flex:1;min-width:200px}
 
-.btn{border:1px solid transparent;border-radius:8px;padding:8px 14px;cursor:pointer;background:#e3ebe7;color:var(--ink);font-weight:600;white-space:nowrap}
+.btn{border:1px solid transparent;border-radius:8px;padding:8px 14px;cursor:pointer;background:#f6e4d0;color:var(--ink);font-weight:600;white-space:nowrap}
 .btn:hover{filter:brightness(.96)}
 .btn.primary{background:var(--grad2);color:#fff}
 .btn.danger{background:var(--bad);color:#fff}
@@ -72,8 +72,8 @@ h3{margin:0 0 10px;font-size:18px}
 .stat .num{font-size:32px;font-weight:800;line-height:1.15;margin:4px 0;font-variant-numeric:tabular-nums}
 .stat .num small{font-size:15px}
 .stat .det{font-size:13px;color:var(--muted)}
-.bar{height:10px;border-radius:6px;background:#e5ece9;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:var(--brand)}
+.bar{height:10px;border-radius:6px;background:#f3e3d1;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--grad2)}
 .bar.done i{background:var(--ok)}
 
 .tbl{width:100%;border-collapse:collapse;font-size:15px}
@@ -87,14 +87,14 @@ h3{margin:0 0 10px;font-size:18px}
 
 .field{margin-bottom:12px;display:flex;flex-direction:column;gap:4px}
 .field label{font-weight:600;font-size:14px}
-.field input,.field select{padding:9px 10px;border:1px solid #c3cfca;border-radius:8px;background:#fff;width:100%}
+.field input,.field select{padding:9px 10px;border:1px solid #dcc3a8;border-radius:8px;background:#fff;width:100%}
 .field input:focus,.field select:focus{outline:2px solid var(--brand);border-color:var(--brand)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
 .full{grid-column:1/-1}
 .big input{font-size:22px;padding:10px 12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:flex;align-items:center;gap:4px;border:1px solid #c3cfca;border-radius:20px;padding:6px 14px;cursor:pointer;font-weight:600;background:#fff}
+.chip{display:flex;align-items:center;gap:4px;border:1px solid #dcc3a8;border-radius:20px;padding:6px 14px;cursor:pointer;font-weight:600;background:#fff}
 .chip:has(input:checked){background:var(--grad2);color:#fff;border-color:var(--brand)}
 .chip input{margin:0}
 .staffpick{display:flex;flex-wrap:wrap;gap:8px}
@@ -117,6 +117,17 @@ h3{margin:0 0 10px;font-size:18px}
 .datacards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .datacards .card{margin:0;display:flex;flex-direction:column;gap:8px}
 .datacards .card p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.stat{position:relative;overflow:hidden}
+.stat .deco{position:absolute;right:8px;bottom:2px;font-size:46px;opacity:.16;pointer-events:none;line-height:1}
+.empty .pet{display:block;font-size:52px;margin-bottom:6px}
+.top-pets{font-size:30px;line-height:1;display:flex;gap:2px;user-select:none}
+.top-pets span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.top-pets span:nth-child(2){animation-delay:.6s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+h2::after{content:" 🐾";font-size:.7em;opacity:.45}
+.pet-foot{text-align:center;font-size:28px;letter-spacing:10px;opacity:.75;margin:24px 0 0;user-select:none}
+.pet-foot small{display:block;letter-spacing:0;font-size:13px}
+.hint-pet{float:right;font-size:34px;line-height:1;margin:-6px 0 -6px 10px}
 .rule{font-size:14px;color:var(--muted);margin:0;padding-left:20px}
 
 @media (max-width:720px){
@@ -124,6 +135,7 @@ h3{margin:0 0 10px;font-size:18px}
   .top-row{padding:6px 10px;gap:6px}
   .brand .sub{display:none}
   .scanbar{min-width:100%}
+  .top-pets{display:none!important}
   main{padding:12px 10px 70px}
   h2{font-size:19px}
   .stat .num{font-size:26px}
@@ -143,18 +155,20 @@ h3{margin:0 0 10px;font-size:18px}
 <header class="top">
   <div class="top-row">
     <div class="brand" onclick="location.hash='home'">
-      <span class="logo">💰</span>
+      <span class="logo">🐶</span>
       <div><div class="store" id="storeName"></div><div class="sub">員工銷售獎金登記</div></div>
     </div>
     <form class="scanbar" id="scanForm" autocomplete="off">
       <input id="scanInput" placeholder="📷 掃描或輸入商品條碼後按 Enter" autocomplete="off" spellcheck="false">
       <button>登記</button>
     </form>
+    <div class="top-pets" aria-hidden="true"><span>🐕</span><span>🐈</span></div>
   </div>
   <nav><div class="nav-in" id="nav"></div></nav>
 </header>
 
 <main id="app"></main>
+<div class="pet-foot" aria-hidden="true">🐕‍🦺 🐾 🐈 🐾 🐩 🐾 🐈‍⬛<small>毛孩們謝謝你的努力！</small></div>
 
 <div class="modal-back" id="modalBack"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
@@ -354,19 +368,19 @@ function renderHome(app) {
       <select id="homePeriod">${periodOptions(homePeriodId)}</select></div>
       <button class="btn" onclick="exportReport('${period.id}')">📊 匯出這期獎金報表</button></div>
     <div class="stats">
-      <div class="stat"><div class="lbl">👕 全店衣服件數</div>
+      <div class="stat"><span class="deco">🐈</span><div class="lbl">👕 全店衣服件數</div>
         <div class="num">${r.clothesQty}<small> / ${r.clothesTh || '未設定'} 件</small></div>
         <div class="bar ${r.clothesOk ? 'done' : ''}"><i style="width:${pct}%"></i></div>
         <div class="det">${r.clothesTh ? (r.clothesOk ? '✅ 已達標，衣服獎金成立' : `還差 ${r.clothesTh - r.clothesQty} 件；未達標衣服沒有獎金`) : '⚠️ 請到活動期間設定件數門檻'}</div></div>
-      <div class="stat"><div class="lbl">🛏️ 床組總金額</div><div class="num">${money(bedTotal)}</div>
+      <div class="stat"><span class="deco">🐕</span><div class="lbl">🛏️ 床組總金額</div><div class="num">${money(bedTotal)}</div>
         <div class="det">每人各自滿 ${money(r.bedTh)} 才有床組獎金</div></div>
-      <div class="stat"><div class="lbl">👕 衣服總金額</div><div class="num">${money(clTotal)}</div></div>
-      <div class="stat"><div class="lbl">💰 獎金合計</div><div class="num">${money(totalBonus)}</div>
+      <div class="stat"><span class="deco">🐩</span><div class="lbl">👕 衣服總金額</div><div class="num">${money(clTotal)}</div></div>
+      <div class="stat"><span class="deco">🦴</span><div class="lbl">💰 獎金合計</div><div class="num">${money(totalBonus)}</div>
         <div class="det">${period.start} ～ ${period.end}</div></div>
     </div>`;
 
   html += `<div class="card"><h3>👤 每人獎金</h3>`;
-  if (!r.people.length) html += `<div class="empty">還沒有員工</div>`;
+  if (!r.people.length) html += `<div class="empty"><span class="pet">🐱</span>還沒有員工</div>`;
   else html += `<table class="tbl"><thead><tr><th>員工</th><th class="num-r">床組金額</th><th>床組達標</th><th class="num-r">床組獎金</th>
       <th class="num-r">衣服件數</th><th class="num-r">衣服金額</th><th class="num-r">衣服獎金</th><th class="num-r">獎金合計</th></tr></thead><tbody>
       ${r.people.map(p => `<tr>
@@ -391,7 +405,7 @@ function renderHome(app) {
   $('#homePeriod').onchange = e => { homePeriodId = e.target.value; render(); };
 }
 function productTable(rows) {
-  if (!rows.length) return `<div class="empty">這段期間還沒有銷售紀錄</div>`;
+  if (!rows.length) return `<div class="empty"><span class="pet">🐱</span>這段期間還沒有銷售紀錄</div>`;
   const tq = rows.reduce((a, r) => a + r.qty, 0), ta = rows.reduce((a, r) => a + r.amt, 0);
   return `<table class="tbl"><thead><tr><th>類別</th><th>商品</th><th>條碼</th><th class="num-r">單價</th><th class="num-r">數量</th><th class="num-r">金額</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td data-label="類別">${catBadge(r.cat)}</td><td data-label="商品">${esc(r.name)}</td>
@@ -445,7 +459,7 @@ function renderReg(app) {
         <div class="toolbar"><button class="btn primary">建立商品</button><button type="button" class="btn" id="regCancel">取消</button></div></form></div>`;
     }
   } else {
-    html += `<div class="card hint">👉 選好日期和員工後，用掃描槍掃商品條碼（游標在最上方的掃描框），帶出商品後輸入件數按 Enter。</div>`;
+    html += `<div class="card hint"><span class="hint-pet">🐶</span>👉 選好日期和員工後，用掃描槍掃商品條碼（游標在最上方的掃描框），帶出商品後輸入件數按 Enter。</div>`;
   }
 
   // 當天、該員工的紀錄
@@ -482,7 +496,7 @@ function renderReg(app) {
 }
 
 function salesTable(list, showDel) {
-  if (!list.length) return `<div class="empty">沒有紀錄</div>`;
+  if (!list.length) return `<div class="empty"><span class="pet">🐱</span>沒有紀錄</div>`;
   const tq = list.reduce((a, s) => a + s.qty, 0), ta = list.reduce((a, s) => a + amountOf(s), 0);
   return `<table class="tbl"><thead><tr><th>日期</th><th>員工</th><th>類別</th><th>商品</th><th class="num-r">單價</th><th class="num-r">件數</th><th class="num-r">金額</th>${showDel ? '<th></th>' : ''}</tr></thead><tbody>
     ${list.map(s => `<tr><td data-label="日期">${s.date}</td><td data-label="員工">${esc(staffName(s.staffId))}</td><td data-label="類別">${catBadge(s.cat)}</td>
@@ -570,7 +584,7 @@ function renderProducts(app) {
     <div class="card">${list.length ? `<table class="tbl"><thead><tr><th>類別</th><th>商品名稱</th><th>條碼</th><th class="num-r">原價</th><th></th></tr></thead><tbody>
       ${list.map(p => `<tr><td data-label="類別">${catBadge(p.cat)}</td><td data-label="商品名稱">${esc(p.name)}</td><td data-label="條碼" class="mono">${esc(p.barcode)}</td>
         <td data-label="原價" class="num-r">${money(p.price)}</td><td class="acts-cell"><button class="btn sm ghost" onclick="editProduct('${p.id}')">編輯</button> <button class="btn sm ghost dt" onclick="delProduct('${p.id}')">刪除</button></td></tr>`).join('')}
-      </tbody></table>` : `<div class="empty">沒有商品。也可以直接掃條碼，查無商品時會讓你當場建檔。</div>`}</div>
+      </tbody></table>` : `<div class="empty"><span class="pet">🐱</span>沒有商品。也可以直接掃條碼，查無商品時會讓你當場建檔。</div>`}</div>
     <p class="muted">💡 改原價只影響之後的登記，已登記的紀錄維持當時的價格。</p>`;
   const pq = $('#pq'); pq.oninput = () => { prodQ = pq.value; const pos = pq.selectionStart; render(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos); };
 }
@@ -625,7 +639,7 @@ function renderStaff(app) {
         <td class="acts-cell"><button class="btn sm ghost" onclick="renameStaff('${s.id}')">改名</button>
           <button class="btn sm ghost" onclick="toggleStaff('${s.id}')">${s.hidden ? '復職' : '設為離職'}</button>
           ${n ? '' : `<button class="btn sm ghost dt" onclick="delStaff('${s.id}')">刪除</button>`}</td></tr>`; }).join('')}
-      </tbody></table>` : `<div class="empty">還沒有員工</div>`}</div>
+      </tbody></table>` : `<div class="empty"><span class="pet">🐱</span>還沒有員工</div>`}</div>
     <p class="muted">💡 有銷售紀錄的員工不能刪除，請改用「設為離職」，舊紀錄會保留。</p>`;
   $('#sf').onsubmit = e => {
     e.preventDefault(); const name = str(e.target.name.value); if (!name) return;
@@ -657,7 +671,7 @@ function renderPeriods(app) {
         <td data-label="衣服件數門檻" class="num-r">${p.clothesQty || '<span class="badge bad">未設定</span>'}</td>
         <td data-label="狀態">${p.id === db.currentPeriodId ? '<span class="badge ok">⭐ 目前期間</span>' : `<button class="btn sm" onclick="setCurrent('${p.id}')">設為目前</button>`}</td>
         <td class="acts-cell"><button class="btn sm ghost" onclick="editPeriod('${p.id}')">編輯</button> <button class="btn sm ghost dt" onclick="delPeriod('${p.id}')">刪除</button></td></tr>`).join('')}
-      </tbody></table>` : `<div class="empty">還沒有活動期間</div>`}</div>
+      </tbody></table>` : `<div class="empty"><span class="pet">🐱</span>還沒有活動期間</div>`}</div>
     <p class="muted">💡 「目前期間」會在總覽和登記頁預設顯示。刪除期間不會刪除銷售紀錄。床組門檻 ${money(db.settings.bedThreshold)}、獎金比例 ${db.settings.rate}% 在「備份／設定」修改。</p>`;
 }
 function editPeriod(id) {
