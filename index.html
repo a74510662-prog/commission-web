@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>員工銷售獎金</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+<style>
+:root{
+  --bg:#eef3f1;--card:#fff;--ink:#1f2a27;--muted:#69766f;--line:#d9e2de;
+  --brand:#1f8a70;--brand-d:#156650;--ink-on:#fff;
+  --grad1:linear-gradient(135deg,#2bb38f 0%,#1f8a70 60%,#17684f 100%);
+  --grad2:linear-gradient(90deg,#17684f 0%,#1f8a70 100%);
+  --bad:#c93a25;--badbg:#fde4df;--ok:#2f7a47;--okbg:#e2f2e6;--warn:#a26a00;--warnbg:#fff1cf;
+  --bed:#6a4bc4;--bedbg:#ece6fb;--cloth:#c2410c;--clothbg:#ffe8da;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+button,input,select{font:inherit}
+.mono{font-family:Consolas,"Courier New",monospace;letter-spacing:.3px}
+.muted{color:var(--muted)}
+.num-r{text-align:right;font-variant-numeric:tabular-nums}
+small{color:var(--muted);font-weight:400}
+
+.top{position:sticky;top:0;z-index:50;background:var(--grad1);color:var(--ink-on);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.top-row{display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap;max-width:1200px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0}
+.logo{font-size:28px;line-height:1}
+.store{font-weight:700;font-size:18px;white-space:nowrap}
+.sub{font-size:12px;opacity:.85}
+.scanbar{flex:1;display:flex;gap:6px;min-width:240px}
+.scanbar input{flex:1;font-size:19px;padding:9px 12px;border:3px solid transparent;border-radius:10px;outline:none;min-width:0;background:#fff;color:var(--ink)}
+.scanbar input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.45)}
+.scanbar button{border:0;border-radius:10px;background:#0f4d3b;color:#fff;font-weight:700;padding:0 16px;cursor:pointer}
+nav{background:var(--grad2)}
+.nav-in{display:flex;gap:2px;overflow-x:auto;padding:0 8px;scrollbar-width:none;max-width:1200px;margin:0 auto}
+.nav-in::-webkit-scrollbar{display:none}
+nav a{color:#d6efe7;text-decoration:none;padding:8px 12px;white-space:nowrap;font-size:15px;border-bottom:3px solid transparent}
+nav a.active{color:#fff;border-bottom-color:#ffd54f;font-weight:700}
+
+main{max-width:1200px;margin:0 auto;padding:16px 14px 80px}
+h2{margin:4px 0 14px;font-size:22px}
+h3{margin:0 0 10px;font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card.hint{background:#f4fbf8;border-color:#bfe3d6}
+.notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:var(--warnbg);border:1px solid #f0d78a;margin-bottom:14px}
+.notice.bad{background:var(--badbg);border-color:#f3b8ad}
+.notice .grow{flex:1;min-width:200px}
+
+.btn{border:1px solid transparent;border-radius:8px;padding:8px 14px;cursor:pointer;background:#e3ebe7;color:var(--ink);font-weight:600;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}
+.btn.primary{background:var(--grad2);color:#fff}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.ghost.dt{color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:14px}
+.btn.lg{padding:12px 20px;font-size:17px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.toolbar .field{margin:0}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.bad{background:var(--badbg);color:var(--bad)}
+.badge.bed{background:var(--bedbg);color:var(--bed)}
+.badge.cloth{background:var(--clothbg);color:var(--cloth)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.stat{border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:#fff}
+.stat .lbl{font-weight:700}
+.stat .num{font-size:32px;font-weight:800;line-height:1.15;margin:4px 0;font-variant-numeric:tabular-nums}
+.stat .num small{font-size:15px}
+.stat .det{font-size:13px;color:var(--muted)}
+.bar{height:10px;border-radius:6px;background:#e5ece9;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--brand)}
+.bar.done i{background:var(--ok)}
+
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{font-size:13px;color:var(--muted);font-weight:600;text-align:left;padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl th.num-r{text-align:right}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tfoot td{font-weight:800;border-top:2px solid var(--line)}
+.tbl td.acts-cell{text-align:right;white-space:nowrap}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.sum{margin:8px 0 0;color:var(--muted);font-size:14px}
+
+.field{margin-bottom:12px;display:flex;flex-direction:column;gap:4px}
+.field label{font-weight:600;font-size:14px}
+.field input,.field select{padding:9px 10px;border:1px solid #c3cfca;border-radius:8px;background:#fff;width:100%}
+.field input:focus,.field select:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+.full{grid-column:1/-1}
+.big input{font-size:22px;padding:10px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:4px;border:1px solid #c3cfca;border-radius:20px;padding:6px 14px;cursor:pointer;font-weight:600;background:#fff}
+.chip:has(input:checked){background:var(--grad2);color:#fff;border-color:var(--brand)}
+.chip input{margin:0}
+.staffpick{display:flex;flex-wrap:wrap;gap:8px}
+.staffpick button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 18px;font-size:17px;font-weight:700;cursor:pointer}
+.staffpick button.on{background:var(--grad2);color:#fff;border-color:var(--brand)}
+.prod-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.prod-head .pname{font-size:22px;font-weight:800}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.tab.on{background:var(--grad2);border-color:var(--brand);color:#fff}
+
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:6vh 12px;overflow:auto}
+.modal-back.open{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:560px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;background:#222;color:#fff;padding:12px 20px;border-radius:10px;z-index:200;transition:.25s;max-width:90vw;font-weight:600;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--bad)}
+.toast.ok{background:var(--ok)}
+.file-hidden{display:none}
+.datacards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.datacards .card{margin:0;display:flex;flex-direction:column;gap:8px}
+.datacards .card p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.rule{font-size:14px;color:var(--muted);margin:0;padding-left:20px}
+
+@media (max-width:720px){
+  body{font-size:15px}
+  .top-row{padding:6px 10px;gap:6px}
+  .brand .sub{display:none}
+  .scanbar{min-width:100%}
+  main{padding:12px 10px 70px}
+  h2{font-size:19px}
+  .stat .num{font-size:26px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tfoot,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:6px 10px;background:#fff}
+  .tbl td{display:flex;justify-content:space-between;gap:10px;border:none;padding:3px 0;text-align:right}
+  .tbl td::before{content:attr(data-label);color:var(--muted);font-size:13px;flex-shrink:0;text-align:left}
+  .tbl td.acts-cell{justify-content:flex-end;padding-top:6px}
+  .tbl td.acts-cell::before{content:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <div class="brand" onclick="location.hash='home'">
+      <span class="logo">💰</span>
+      <div><div class="store" id="storeName"></div><div class="sub">員工銷售獎金登記</div></div>
+    </div>
+    <form class="scanbar" id="scanForm" autocomplete="off">
+      <input id="scanInput" placeholder="📷 掃描或輸入商品條碼後按 Enter" autocomplete="off" spellcheck="false">
+      <button>登記</button>
+    </form>
+  </div>
+  <nav><div class="nav-in" id="nav"></div></nav>
+</header>
+
+<main id="app"></main>
+
+<div class="modal-back" id="modalBack"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileRestore" class="file-hidden" accept=".xlsx,.xls">
+<input type="file" id="fileProducts" class="file-hidden" accept=".xlsx,.xls,.csv">
+
+<script>
+'use strict';
+/* =========================================================
+   資料（全部存在這台電腦的瀏覽器 localStorage，不上網）
+   ========================================================= */
+const KEY = 'commission_v1';
+const CAT = { clothes: '衣服', bed: '床組' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const pad = n => String(n).padStart(2, '0');
+const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => fmtDate(new Date());
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const str = v => (v == null ? '' : String(v).trim());
+const catBadge = c => `<span class="badge ${c === 'bed' ? 'bed' : 'cloth'}">${CAT[c] || c}</span>`;
+
+function emptyDb() {
+  return {
+    settings: { store: '', bedThreshold: 33000, rate: 10, lastBackup: '', lastStaffId: '' },
+    staff: [], products: [], periods: [], sales: [], currentPeriodId: ''
+  };
+}
+let db = load();
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!d) return emptyDb();
+    const e = emptyDb();
+    return { ...e, ...d, settings: { ...e.settings, ...(d.settings || {}) } };
+  } catch { return emptyDb(); }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (err) { toast('儲存失敗：' + err.message, 'err'); }
+}
+
+/* 日期解析（Excel 日期序號、2026/1/5、2026-01-05 都接受） */
+function parseDate(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date && !isNaN(v)) return fmtDate(v);
+  if (typeof v === 'number') { const d = new Date(Math.round((v - 25569) * 86400000)); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; }
+  const m = String(v).trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  return m ? `${m[1]}-${pad(m[2])}-${pad(m[3])}` : '';
+}
+
+/* =========================================================
+   查詢與獎金計算
+   ========================================================= */
+const staffName = id => (db.staff.find(s => s.id === id) || {}).name || '（已刪除員工）';
+const activeStaff = () => db.staff.filter(s => !s.hidden);
+const findProduct = code => db.products.find(p => p.barcode === str(code)) || null;
+const currentPeriod = () => db.periods.find(p => p.id === db.currentPeriodId) || null;
+const inPeriod = (date, p) => p && date >= p.start && date <= p.end;
+const amountOf = s => s.price * s.qty;
+
+/**
+ * 獎金規則（2026-12-10 與使用者確認）：
+ *  - 價格一律用商品主檔原價（打折照樣算，用原價）
+ *  - 床組：每個人自己期間內床組金額 ≥ 門檻（預設 33,000，剛好也算）→ 該人床組全部金額 × 比例
+ *  - 衣服：全店期間內衣服總件數 ≥ 門檻 → 每人衣服全部金額 × 比例；未達標完全沒有
+ */
+function calcPeriod(period) {
+  const rate = (Number(db.settings.rate) || 0) / 100;
+  const bedTh = Number(db.settings.bedThreshold) || 0;
+  const sales = db.sales.filter(s => inPeriod(s.date, period));
+  const clothesQty = sales.filter(s => s.cat === 'clothes').reduce((a, s) => a + s.qty, 0);
+  const clothesTh = Number(period.clothesQty) || 0;
+  const clothesOk = clothesTh > 0 && clothesQty >= clothesTh;
+  const ids = [...new Set([...activeStaff().map(s => s.id), ...sales.map(s => s.staffId)])];
+  const people = ids.map(id => {
+    const mine = sales.filter(s => s.staffId === id);
+    const bedAmt = mine.filter(s => s.cat === 'bed').reduce((a, s) => a + amountOf(s), 0);
+    const clAmt = mine.filter(s => s.cat === 'clothes').reduce((a, s) => a + amountOf(s), 0);
+    const clQty = mine.filter(s => s.cat === 'clothes').reduce((a, s) => a + s.qty, 0);
+    const bedQty = mine.filter(s => s.cat === 'bed').reduce((a, s) => a + s.qty, 0);
+    const bedOk = bedAmt > 0 && bedAmt >= bedTh;
+    const bedBonus = bedOk ? Math.round(bedAmt * rate) : 0;
+    const clBonus = clothesOk ? Math.round(clAmt * rate) : 0;
+    return { id, name: staffName(id), bedAmt, bedQty, bedOk, bedBonus, clAmt, clQty, clBonus, total: bedBonus + clBonus };
+  });
+  return { sales, clothesQty, clothesTh, clothesOk, bedTh, people };
+}
+
+/* 每個商品的數量統計 */
+function productSummary(sales) {
+  const map = new Map();
+  sales.forEach(s => {
+    const k = s.barcode;
+    const r = map.get(k) || { barcode: s.barcode, name: s.name, cat: s.cat, price: s.price, qty: 0, amt: 0 };
+    r.qty += s.qty; r.amt += amountOf(s); map.set(k, r);
+  });
+  return [...map.values()].sort((a, b) => a.cat.localeCompare(b.cat) || b.qty - a.qty);
+}
+
+/* =========================================================
+   畫面共用
+   ========================================================= */
+let toastTimer;
+function toast(msg, type = '') {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show ' + type;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.className = 'toast'), 2600);
+}
+function openModal(html) { $('#modal').innerHTML = html; $('#modalBack').classList.add('open'); }
+function closeModal() { $('#modalBack').classList.remove('open'); focusScan(); }
+$('#modalBack').addEventListener('mousedown', e => { if (e.target.id === 'modalBack') closeModal(); });
+function confirmBox(msg, okText = '確定', danger = true) {
+  return new Promise(res => {
+    openModal(`<p style="font-size:17px;white-space:pre-line">${esc(msg)}</p>
+      <div class="toolbar" style="justify-content:flex-end;margin:0"><button class="btn" id="cbNo">取消</button>
+      <button class="btn ${danger ? 'danger' : 'primary'}" id="cbOk">${esc(okText)}</button></div>`);
+    $('#cbNo').onclick = () => { closeModal(); res(false); };
+    $('#cbOk').onclick = () => { closeModal(); res(true); };
+    $('#cbOk').focus();
+  });
+}
+function focusScan() {
+  if ($('#modalBack').classList.contains('open')) return;
+  if (route === 'home' || (route === 'reg' && !regCode)) $('#scanInput').focus();
+}
+function staffOptions(sel, withAll) {
+  return (withAll ? `<option value="">全部員工</option>` : '') +
+    db.staff.map(s => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.name)}${s.hidden ? '（已離職）' : ''}</option>`).join('');
+}
+function periodOptions(sel) {
+  return [...db.periods].sort((a, b) => b.start.localeCompare(a.start))
+    .map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}（${p.start} ～ ${p.end}）</option>`).join('');
+}
+
+/* =========================================================
+   路由
+   ========================================================= */
+const ROUTES = {
+  home:     { label: '🏠 總覽',     render: renderHome },
+  reg:      { label: '📷 登記銷售', render: renderReg },
+  records:  { label: '📋 銷售紀錄', render: renderRecords },
+  products: { label: '🏷️ 商品主檔', render: renderProducts },
+  staff:    { label: '👤 員工',     render: renderStaff },
+  periods:  { label: '📅 活動期間', render: renderPeriods },
+  data:     { label: '💾 備份／設定', render: renderData },
+};
+let route = 'home';
+function go() {
+  route = (location.hash.slice(1) || 'home').split('?')[0];
+  if (!ROUTES[route]) route = 'home';
+  render();
+}
+function render() {
+  $('#storeName').textContent = db.settings.store || '（請到「備份／設定」填店名）';
+  $('#nav').innerHTML = Object.entries(ROUTES).map(([k, r]) => `<a href="#${k}" class="${k === route ? 'active' : ''}">${r.label}</a>`).join('');
+  ROUTES[route].render($('#app'));
+  focusScan();
+}
+window.addEventListener('hashchange', go);
+
+/* 備份提醒：有新登記且超過 2 天沒匯出 */
+function backupNotice() {
+  if (!db.sales.length) return '';
+  const last = db.settings.lastBackup;
+  const newer = !last || db.sales.some(s => (s.createdAt || '') > last);
+  if (!newer) return '';
+  const days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
+  if (days !== null && days < 2) return '';
+  return `<div class="notice bad"><span class="grow">⚠️ ${last ? `已經 ${days} 天沒有備份` : '還沒有備份過'}。資料只存在這台電腦，清除瀏覽器資料或換電腦就會不見，請匯出 Excel 備份。</span>
+    <button class="btn danger" onclick="exportBackup()">立即備份</button></div>`;
+}
+
+/* =========================================================
+   總覽（獎金計算）
+   ========================================================= */
+let homePeriodId = '';
+function renderHome(app) {
+  const setupMissing = [];
+  if (!db.staff.length) setupMissing.push('<a href="#staff">新增員工</a>');
+  if (!db.products.length) setupMissing.push('<a href="#products">建立商品主檔</a>');
+  if (!db.periods.length) setupMissing.push('<a href="#periods">設定活動期間</a>');
+  if (!homePeriodId || !db.periods.some(p => p.id === homePeriodId)) homePeriodId = db.currentPeriodId || (db.periods[0] || {}).id || '';
+  const period = db.periods.find(p => p.id === homePeriodId);
+
+  let html = `<h2>🏠 獎金總覽</h2>${backupNotice()}`;
+  if (setupMissing.length) html += `<div class="notice"><span class="grow">👋 開始使用前請先：${setupMissing.join('、')}</span></div>`;
+  if (!period) { app.innerHTML = html + `<div class="card empty">還沒有活動期間。<a href="#periods">去設定</a></div>`; return; }
+
+  const r = calcPeriod(period);
+  const pct = r.clothesTh ? Math.min(100, Math.round(r.clothesQty / r.clothesTh * 100)) : 0;
+  const totalBonus = r.people.reduce((a, p) => a + p.total, 0);
+  const bedTotal = r.people.reduce((a, p) => a + p.bedAmt, 0);
+  const clTotal = r.people.reduce((a, p) => a + p.clAmt, 0);
+
+  html += `<div class="toolbar"><div class="field"><label>活動期間</label>
+      <select id="homePeriod">${periodOptions(homePeriodId)}</select></div>
+      <button class="btn" onclick="exportReport('${period.id}')">📊 匯出這期獎金報表</button></div>
+    <div class="stats">
+      <div class="stat"><div class="lbl">👕 全店衣服件數</div>
+        <div class="num">${r.clothesQty}<small> / ${r.clothesTh || '未設定'} 件</small></div>
+        <div class="bar ${r.clothesOk ? 'done' : ''}"><i style="width:${pct}%"></i></div>
+        <div class="det">${r.clothesTh ? (r.clothesOk ? '✅ 已達標，衣服獎金成立' : `還差 ${r.clothesTh - r.clothesQty} 件；未達標衣服沒有獎金`) : '⚠️ 請到活動期間設定件數門檻'}</div></div>
+      <div class="stat"><div class="lbl">🛏️ 床組總金額</div><div class="num">${money(bedTotal)}</div>
+        <div class="det">每人各自滿 ${money(r.bedTh)} 才有床組獎金</div></div>
+      <div class="stat"><div class="lbl">👕 衣服總金額</div><div class="num">${money(clTotal)}</div></div>
+      <div class="stat"><div class="lbl">💰 獎金合計</div><div class="num">${money(totalBonus)}</div>
+        <div class="det">${period.start} ～ ${period.end}</div></div>
+    </div>`;
+
+  html += `<div class="card"><h3>👤 每人獎金</h3>`;
+  if (!r.people.length) html += `<div class="empty">還沒有員工</div>`;
+  else html += `<table class="tbl"><thead><tr><th>員工</th><th class="num-r">床組金額</th><th>床組達標</th><th class="num-r">床組獎金</th>
+      <th class="num-r">衣服件數</th><th class="num-r">衣服金額</th><th class="num-r">衣服獎金</th><th class="num-r">獎金合計</th></tr></thead><tbody>
+      ${r.people.map(p => `<tr>
+        <td data-label="員工"><b>${esc(p.name)}</b></td>
+        <td data-label="床組金額" class="num-r">${money(p.bedAmt)}</td>
+        <td data-label="床組達標">${p.bedOk ? '<span class="badge ok">✅ 達標</span>' : `<span class="badge bad">差 ${money(r.bedTh - p.bedAmt)}</span>`}</td>
+        <td data-label="床組獎金" class="num-r">${money(p.bedBonus)}</td>
+        <td data-label="衣服件數" class="num-r">${p.clQty}</td>
+        <td data-label="衣服金額" class="num-r">${money(p.clAmt)}</td>
+        <td data-label="衣服獎金" class="num-r">${r.clothesOk ? money(p.clBonus) : '<span class="muted">未達標 $0</span>'}</td>
+        <td data-label="獎金合計" class="num-r"><b>${money(p.total)}</b></td></tr>`).join('')}
+      </tbody><tfoot><tr><td>合計</td><td class="num-r">${money(bedTotal)}</td><td></td>
+        <td class="num-r">${money(r.people.reduce((a, p) => a + p.bedBonus, 0))}</td>
+        <td class="num-r">${r.clothesQty}</td><td class="num-r">${money(clTotal)}</td>
+        <td class="num-r">${money(r.people.reduce((a, p) => a + p.clBonus, 0))}</td><td class="num-r">${money(totalBonus)}</td></tr></tfoot></table>`;
+  html += `<ul class="rule"><li>金額一律用商品主檔的原價計算（打折也用原價）。</li>
+    <li>床組：每人期間內床組金額達 ${money(r.bedTh)}（剛好也算）→ 床組全部金額 × ${db.settings.rate}%。</li>
+    <li>衣服：全店期間內衣服件數達門檻 → 每人衣服全部金額 × ${db.settings.rate}%；未達標沒有衣服獎金。</li></ul></div>`;
+
+  html += `<div class="card"><h3>🏷️ 商品數量統計 <small>（這期全店）</small></h3>${productTable(productSummary(r.sales))}</div>`;
+  app.innerHTML = html;
+  $('#homePeriod').onchange = e => { homePeriodId = e.target.value; render(); };
+}
+function productTable(rows) {
+  if (!rows.length) return `<div class="empty">這段期間還沒有銷售紀錄</div>`;
+  const tq = rows.reduce((a, r) => a + r.qty, 0), ta = rows.reduce((a, r) => a + r.amt, 0);
+  return `<table class="tbl"><thead><tr><th>類別</th><th>商品</th><th>條碼</th><th class="num-r">單價</th><th class="num-r">數量</th><th class="num-r">金額</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td data-label="類別">${catBadge(r.cat)}</td><td data-label="商品">${esc(r.name)}</td>
+      <td data-label="條碼" class="mono">${esc(r.barcode)}</td><td data-label="單價" class="num-r">${money(r.price)}</td>
+      <td data-label="數量" class="num-r"><b>${r.qty}</b></td><td data-label="金額" class="num-r">${money(r.amt)}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="4">總計</td><td class="num-r">${tq}</td><td class="num-r">${money(ta)}</td></tr></tfoot></table>`;
+}
+
+/* =========================================================
+   登記銷售
+   ========================================================= */
+let regDate = today();
+let regCode = '';          // 剛掃到的條碼
+let regFocusQty = false;
+function handleScan(code) {
+  code = str(code);
+  if (!code) return;
+  regCode = code; regFocusQty = true;
+  $('#scanInput').value = '';
+  if (route !== 'reg') location.hash = 'reg'; else render();
+}
+$('#scanForm').addEventListener('submit', e => { e.preventDefault(); handleScan($('#scanInput').value); });
+
+function renderReg(app) {
+  const staffId = db.settings.lastStaffId && db.staff.some(s => s.id === db.settings.lastStaffId && !s.hidden) ? db.settings.lastStaffId : '';
+  const cp = currentPeriod();
+  let html = `<h2>📷 登記銷售</h2>${backupNotice()}`;
+  if (!activeStaff().length) { app.innerHTML = html + `<div class="card empty">請先 <a href="#staff">新增員工</a></div>`; return; }
+
+  html += `<div class="card"><div class="grid2">
+      <div class="field"><label>銷售日期</label><input type="date" id="regDate" value="${regDate}"></div>
+      <div class="field"><label>目前活動期間</label><div style="padding:9px 0">${cp ? `${esc(cp.name)}（${cp.start} ～ ${cp.end}）` : '<a href="#periods">尚未設定</a>'}
+        ${cp && !inPeriod(regDate, cp) ? '<br><span class="badge bad">⚠️ 這個日期不在目前活動期間內</span>' : ''}</div></div></div>
+    <div class="field"><label>銷售員工（點選）</label><div class="staffpick">
+      ${activeStaff().map(s => `<button type="button" data-sid="${s.id}" class="${s.id === staffId ? 'on' : ''}">${esc(s.name)}</button>`).join('')}</div></div></div>`;
+
+  if (regCode) {
+    const p = findProduct(regCode);
+    if (p) {
+      html += `<div class="card" style="border:2px solid var(--brand)"><div class="prod-head">${catBadge(p.cat)}<span class="pname">${esc(p.name)}</span>
+          <span class="mono muted">${esc(p.barcode)}</span><span>單價 <b>${money(p.price)}</b></span></div>
+        <form id="regForm" class="toolbar">
+          <div class="field big"><label>件數</label><input type="number" id="regQty" min="1" step="1" value="1" style="width:130px"></div>
+          <div class="field"><label>金額</label><div id="regAmt" style="font-size:22px;font-weight:800;padding:8px 0">${money(p.price)}</div></div>
+          <button class="btn primary lg">✅ 登記（Enter）</button><button type="button" class="btn lg" id="regCancel">取消</button>
+        </form></div>`;
+    } else {
+      html += `<div class="card" style="border:2px solid var(--bad)"><h3>🆕 查無此條碼：<span class="mono">${esc(regCode)}</span></h3>
+        <p class="muted" style="margin-top:0">先建立商品主檔，建好後直接登記。</p>
+        <form id="newProdForm">${productFields({ barcode: regCode })}
+        <div class="toolbar"><button class="btn primary">建立商品</button><button type="button" class="btn" id="regCancel">取消</button></div></form></div>`;
+    }
+  } else {
+    html += `<div class="card hint">👉 選好日期和員工後，用掃描槍掃商品條碼（游標在最上方的掃描框），帶出商品後輸入件數按 Enter。</div>`;
+  }
+
+  // 當天、該員工的紀錄
+  const list = db.sales.filter(s => s.date === regDate && (!staffId || s.staffId === staffId)).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  html += `<div class="card"><h3>📋 ${regDate} ${staffId ? esc(staffName(staffId)) : '全部員工'}的登記（${list.length} 筆）</h3>${salesTable(list, true)}</div>`;
+  app.innerHTML = html;
+
+  $('#regDate').onchange = e => { regDate = e.target.value || today(); render(); };
+  app.querySelectorAll('[data-sid]').forEach(b => b.onclick = () => { db.settings.lastStaffId = b.dataset.sid; save(); render(); });
+  const cancel = $('#regCancel');
+  if (cancel) cancel.onclick = () => { regCode = ''; regFocusQty = false; render(); };
+  const f = $('#regForm');
+  if (f) {
+    const p = findProduct(regCode);
+    const q = $('#regQty');
+    q.oninput = () => { $('#regAmt').textContent = money(p.price * (parseInt(q.value) || 0)); };
+    f.onsubmit = e => {
+      e.preventDefault();
+      const sid = db.settings.lastStaffId;
+      if (!sid || !db.staff.some(s => s.id === sid && !s.hidden)) return toast('請先點選銷售員工', 'err');
+      const qty = parseInt(q.value);
+      if (!(qty > 0)) return toast('件數要大於 0', 'err');
+      db.sales.push({ id: uid(), date: regDate, staffId: sid, barcode: p.barcode, name: p.name, cat: p.cat, price: p.price, qty, createdAt: new Date().toISOString() });
+      save(); toast(`已登記：${staffName(sid)} ${p.name} × ${qty}`, 'ok');
+      regCode = ''; regFocusQty = false; render();
+    };
+    if (regFocusQty) { q.focus(); q.select(); regFocusQty = false; }
+  }
+  const nf = $('#newProdForm');
+  if (nf) {
+    nf.onsubmit = e => { e.preventDefault(); if (saveProductForm(nf, null)) { regFocusQty = true; render(); } };
+    if (regFocusQty) { nf.querySelector('[name=name]').focus(); regFocusQty = false; }
+  }
+}
+
+function salesTable(list, showDel) {
+  if (!list.length) return `<div class="empty">沒有紀錄</div>`;
+  const tq = list.reduce((a, s) => a + s.qty, 0), ta = list.reduce((a, s) => a + amountOf(s), 0);
+  return `<table class="tbl"><thead><tr><th>日期</th><th>員工</th><th>類別</th><th>商品</th><th class="num-r">單價</th><th class="num-r">件數</th><th class="num-r">金額</th>${showDel ? '<th></th>' : ''}</tr></thead><tbody>
+    ${list.map(s => `<tr><td data-label="日期">${s.date}</td><td data-label="員工">${esc(staffName(s.staffId))}</td><td data-label="類別">${catBadge(s.cat)}</td>
+      <td data-label="商品">${esc(s.name)} <small class="mono">${esc(s.barcode)}</small></td><td data-label="單價" class="num-r">${money(s.price)}</td>
+      <td data-label="件數" class="num-r">${s.qty}</td><td data-label="金額" class="num-r">${money(amountOf(s))}</td>
+      ${showDel ? `<td class="acts-cell"><button class="btn sm ghost" onclick="editSale('${s.id}')">修改</button> <button class="btn sm ghost dt" onclick="delSale('${s.id}')">刪除</button></td>` : ''}</tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="5">合計</td><td class="num-r">${tq}</td><td class="num-r">${money(ta)}</td>${showDel ? '<td></td>' : ''}</tr></tfoot></table>`;
+}
+async function delSale(id) {
+  const s = db.sales.find(x => x.id === id); if (!s) return;
+  if (!await confirmBox(`刪除這筆紀錄？\n${s.date} ${staffName(s.staffId)} ${s.name} × ${s.qty}`, '刪除')) return;
+  db.sales = db.sales.filter(x => x.id !== id); save(); toast('已刪除'); render();
+}
+function editSale(id) {
+  const s = db.sales.find(x => x.id === id); if (!s) return;
+  openModal(`<h3>修改紀錄：${esc(s.name)}</h3>
+    <form id="esForm"><div class="grid3">
+      <div class="field"><label>日期</label><input type="date" name="date" value="${s.date}" required></div>
+      <div class="field"><label>員工</label><select name="staffId">${staffOptions(s.staffId)}</select></div>
+      <div class="field"><label>件數</label><input type="number" name="qty" min="1" step="1" value="${s.qty}" required></div></div>
+      <p class="muted" style="margin-top:0">單價固定用登記當時的原價 ${money(s.price)}。</p>
+      <div class="toolbar" style="justify-content:flex-end;margin:0"><button type="button" class="btn" onclick="closeModal()">取消</button><button class="btn primary">儲存</button></div></form>`);
+  $('#esForm').onsubmit = e => {
+    e.preventDefault(); const f = e.target;
+    const qty = parseInt(f.qty.value); if (!(qty > 0)) return toast('件數要大於 0', 'err');
+    s.date = f.date.value; s.staffId = f.staffId.value; s.qty = qty; save(); closeModal(); toast('已修改', 'ok'); render();
+  };
+}
+
+/* =========================================================
+   銷售紀錄（篩選）
+   ========================================================= */
+const recFilter = { periodId: '', staffId: '', cat: '', view: 'list' };
+function renderRecords(app) {
+  if (recFilter.periodId === '' && db.currentPeriodId) recFilter.periodId = db.currentPeriodId;
+  const p = db.periods.find(x => x.id === recFilter.periodId);
+  let list = db.sales.filter(s => (!p || inPeriod(s.date, p)) && (!recFilter.staffId || s.staffId === recFilter.staffId) && (!recFilter.cat || s.cat === recFilter.cat));
+  list.sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+  app.innerHTML = `<h2>📋 銷售紀錄</h2>
+    <div class="toolbar">
+      <div class="field"><label>期間</label><select id="rfP"><option value="all">全部日期</option>${periodOptions(recFilter.periodId)}</select></div>
+      <div class="field"><label>員工</label><select id="rfS">${staffOptions(recFilter.staffId, true)}</select></div>
+      <div class="field"><label>類別</label><select id="rfC"><option value="">全部</option><option value="clothes" ${recFilter.cat === 'clothes' ? 'selected' : ''}>衣服</option><option value="bed" ${recFilter.cat === 'bed' ? 'selected' : ''}>床組</option></select></div>
+      <div class="tabs"><button class="tab ${recFilter.view === 'list' ? 'on' : ''}" data-v="list">逐筆</button><button class="tab ${recFilter.view === 'prod' ? 'on' : ''}" data-v="prod">依商品統計</button></div>
+    </div>
+    <div class="card">${recFilter.view === 'prod' ? productTable(productSummary(list)) : salesTable(list, true)}</div>`;
+  if (!p) $('#rfP').value = 'all';
+  $('#rfP').onchange = e => { recFilter.periodId = e.target.value; render(); };
+  $('#rfS').onchange = e => { recFilter.staffId = e.target.value; render(); };
+  $('#rfC').onchange = e => { recFilter.cat = e.target.value; render(); };
+  app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { recFilter.view = b.dataset.v; render(); });
+}
+
+/* =========================================================
+   商品主檔
+   ========================================================= */
+function productFields(p = {}) {
+  return `<div class="grid2">
+    <div class="field"><label>商品條碼</label><input name="barcode" class="mono" value="${esc(p.barcode)}" required></div>
+    <div class="field"><label>商品名稱</label><input name="name" value="${esc(p.name)}" required></div>
+    <div class="field"><label>類別</label><div class="chips">
+      <label class="chip"><input type="radio" name="cat" value="clothes" ${p.cat !== 'bed' ? 'checked' : ''}>👕 衣服</label>
+      <label class="chip"><input type="radio" name="cat" value="bed" ${p.cat === 'bed' ? 'checked' : ''}>🛏️ 床組</label></div></div>
+    <div class="field"><label>原價（單價）</label><input name="price" type="number" min="0" step="1" value="${p.price ?? ''}" required></div></div>`;
+}
+function saveProductForm(f, id) {
+  const rec = { barcode: str(f.barcode.value), name: str(f.name.value), cat: f.cat.value, price: Math.round(Number(f.price.value)) };
+  if (!rec.barcode || !rec.name) { toast('條碼和名稱必填', 'err'); return false; }
+  if (!(rec.price > 0)) { toast('原價要大於 0', 'err'); return false; }
+  const dup = findProduct(rec.barcode);
+  if (dup && dup.id !== id) { toast(`條碼已被「${dup.name}」使用`, 'err'); return false; }
+  if (id) Object.assign(db.products.find(p => p.id === id), rec);
+  else db.products.push({ id: uid(), ...rec });
+  save(); toast('商品已儲存', 'ok'); return true;
+}
+let prodQ = '';
+function renderProducts(app) {
+  const q = prodQ.toLowerCase();
+  const list = db.products.filter(p => !q || p.name.toLowerCase().includes(q) || p.barcode.includes(q)).sort((a, b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name, 'zh-Hant'));
+  app.innerHTML = `<h2>🏷️ 商品主檔 <small>${db.products.length} 項</small></h2>
+    <div class="toolbar"><div class="field"><label>搜尋</label><input id="pq" value="${esc(prodQ)}" placeholder="名稱或條碼"></div>
+      <button class="btn primary" onclick="editProduct()">＋ 新增商品</button>
+      <button class="btn" onclick="$('#fileProducts').click()">📥 Excel 匯入</button>
+      <button class="btn ghost" onclick="productTemplate()">下載匯入範本</button></div>
+    <div class="card">${list.length ? `<table class="tbl"><thead><tr><th>類別</th><th>商品名稱</th><th>條碼</th><th class="num-r">原價</th><th></th></tr></thead><tbody>
+      ${list.map(p => `<tr><td data-label="類別">${catBadge(p.cat)}</td><td data-label="商品名稱">${esc(p.name)}</td><td data-label="條碼" class="mono">${esc(p.barcode)}</td>
+        <td data-label="原價" class="num-r">${money(p.price)}</td><td class="acts-cell"><button class="btn sm ghost" onclick="editProduct('${p.id}')">編輯</button> <button class="btn sm ghost dt" onclick="delProduct('${p.id}')">刪除</button></td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty">沒有商品。也可以直接掃條碼，查無商品時會讓你當場建檔。</div>`}</div>
+    <p class="muted">💡 改原價只影響之後的登記，已登記的紀錄維持當時的價格。</p>`;
+  const pq = $('#pq'); pq.oninput = () => { prodQ = pq.value; const pos = pq.selectionStart; render(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function editProduct(id) {
+  const p = id ? db.products.find(x => x.id === id) : {};
+  openModal(`<h3>${id ? '編輯商品' : '新增商品'}</h3><form id="pf">${productFields(p)}
+    <div class="toolbar" style="justify-content:flex-end;margin:0"><button type="button" class="btn" onclick="closeModal()">取消</button><button class="btn primary">儲存</button></div></form>`);
+  $('#pf').onsubmit = e => { e.preventDefault(); if (saveProductForm(e.target, id)) { closeModal(); render(); } };
+  $('#pf').querySelector(id ? '[name=price]' : '[name=barcode]').focus();
+}
+async function delProduct(id) {
+  const p = db.products.find(x => x.id === id);
+  if (!await confirmBox(`刪除商品「${p.name}」？\n已登記的銷售紀錄不會被刪除。`, '刪除')) return;
+  db.products = db.products.filter(x => x.id !== id); save(); render();
+}
+const PRODUCT_HEAD = ['條碼', '商品名稱', '類別', '原價'];
+function productTemplate() {
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([PRODUCT_HEAD, ['4710000000001', '範例 寵物衣服 S', '衣服', 299], ['4710000000002', '範例 寵物床組 M', '床組', 699]]), '商品主檔');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['說明'], ['類別請填「衣服」或「床組」'], ['原價請填數字，計算獎金一律用原價'], ['條碼重複時，會用匯入檔的資料更新既有商品']]), '說明');
+  XLSX.writeFile(wb, '獎金商品主檔匯入範本.xlsx');
+}
+$('#fileProducts').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const wb = XLSX.read(await file.arrayBuffer());
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: true });
+    let add = 0, upd = 0; const bad = [];
+    rows.forEach((r, i) => {
+      const rec = { barcode: str(r['條碼']), name: str(r['商品名稱']), cat: str(r['類別']) === '床組' ? 'bed' : str(r['類別']) === '衣服' ? 'clothes' : '', price: Math.round(Number(r['原價'])) };
+      if (!rec.barcode && !rec.name) return;
+      if (!rec.barcode || !rec.name || !rec.cat || !(rec.price > 0)) { bad.push(i + 2); return; }
+      const ex = findProduct(rec.barcode);
+      if (ex) { Object.assign(ex, rec); upd++; } else { db.products.push({ id: uid(), ...rec }); add++; }
+    });
+    save(); render();
+    openModal(`<h3>匯入完成</h3><p>新增 ${add} 項、更新 ${upd} 項。</p>${bad.length ? `<p style="color:var(--bad)">略過第 ${bad.join('、')} 列（缺條碼／名稱／類別要寫衣服或床組／原價）</p>` : ''}
+      <div class="toolbar" style="justify-content:flex-end;margin:0"><button class="btn primary" onclick="closeModal()">好</button></div>`);
+  } catch (err) { toast('讀取失敗：' + err.message, 'err'); }
+});
+
+/* =========================================================
+   員工
+   ========================================================= */
+function renderStaff(app) {
+  app.innerHTML = `<h2>👤 員工</h2>
+    <form class="toolbar" id="sf"><div class="field"><label>新增員工姓名</label><input name="name" required></div><button class="btn primary">＋ 新增</button></form>
+    <div class="card">${db.staff.length ? `<table class="tbl"><thead><tr><th>姓名</th><th>狀態</th><th class="num-r">紀錄筆數</th><th></th></tr></thead><tbody>
+      ${db.staff.map(s => { const n = db.sales.filter(x => x.staffId === s.id).length; return `<tr><td data-label="姓名"><b>${esc(s.name)}</b></td>
+        <td data-label="狀態">${s.hidden ? '<span class="badge bad">已離職（登記時不顯示）</span>' : '<span class="badge ok">在職</span>'}</td>
+        <td data-label="紀錄筆數" class="num-r">${n}</td>
+        <td class="acts-cell"><button class="btn sm ghost" onclick="renameStaff('${s.id}')">改名</button>
+          <button class="btn sm ghost" onclick="toggleStaff('${s.id}')">${s.hidden ? '復職' : '設為離職'}</button>
+          ${n ? '' : `<button class="btn sm ghost dt" onclick="delStaff('${s.id}')">刪除</button>`}</td></tr>`; }).join('')}
+      </tbody></table>` : `<div class="empty">還沒有員工</div>`}</div>
+    <p class="muted">💡 有銷售紀錄的員工不能刪除，請改用「設為離職」，舊紀錄會保留。</p>`;
+  $('#sf').onsubmit = e => {
+    e.preventDefault(); const name = str(e.target.name.value); if (!name) return;
+    if (db.staff.some(s => s.name === name)) return toast('已有同名員工', 'err');
+    db.staff.push({ id: uid(), name, hidden: false }); save(); render(); $('#sf').name.focus();
+  };
+}
+function renameStaff(id) {
+  const s = db.staff.find(x => x.id === id);
+  openModal(`<h3>改名</h3><form id="rn"><div class="field"><input name="name" value="${esc(s.name)}" required></div>
+    <div class="toolbar" style="justify-content:flex-end;margin:0"><button type="button" class="btn" onclick="closeModal()">取消</button><button class="btn primary">儲存</button></div></form>`);
+  $('#rn').onsubmit = e => { e.preventDefault(); const n = str(e.target.name.value); if (n) { s.name = n; save(); closeModal(); render(); } };
+}
+function toggleStaff(id) { const s = db.staff.find(x => x.id === id); s.hidden = !s.hidden; save(); render(); }
+async function delStaff(id) {
+  if (!await confirmBox(`刪除員工「${staffName(id)}」？`, '刪除')) return;
+  db.staff = db.staff.filter(s => s.id !== id); save(); render();
+}
+
+/* =========================================================
+   活動期間
+   ========================================================= */
+function renderPeriods(app) {
+  const list = [...db.periods].sort((a, b) => b.start.localeCompare(a.start));
+  app.innerHTML = `<h2>📅 活動期間</h2>
+    <div class="toolbar"><button class="btn primary" onclick="editPeriod()">＋ 新增活動期間</button></div>
+    <div class="card">${list.length ? `<table class="tbl"><thead><tr><th>名稱</th><th>起訖</th><th class="num-r">衣服件數門檻</th><th>狀態</th><th></th></tr></thead><tbody>
+      ${list.map(p => `<tr><td data-label="名稱"><b>${esc(p.name)}</b></td><td data-label="起訖">${p.start} ～ ${p.end}</td>
+        <td data-label="衣服件數門檻" class="num-r">${p.clothesQty || '<span class="badge bad">未設定</span>'}</td>
+        <td data-label="狀態">${p.id === db.currentPeriodId ? '<span class="badge ok">⭐ 目前期間</span>' : `<button class="btn sm" onclick="setCurrent('${p.id}')">設為目前</button>`}</td>
+        <td class="acts-cell"><button class="btn sm ghost" onclick="editPeriod('${p.id}')">編輯</button> <button class="btn sm ghost dt" onclick="delPeriod('${p.id}')">刪除</button></td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty">還沒有活動期間</div>`}</div>
+    <p class="muted">💡 「目前期間」會在總覽和登記頁預設顯示。刪除期間不會刪除銷售紀錄。床組門檻 ${money(db.settings.bedThreshold)}、獎金比例 ${db.settings.rate}% 在「備份／設定」修改。</p>`;
+}
+function editPeriod(id) {
+  const p = id ? db.periods.find(x => x.id === id) : { name: '', start: today(), end: '', clothesQty: '' };
+  openModal(`<h3>${id ? '編輯' : '新增'}活動期間</h3><form id="pdf"><div class="grid2">
+    <div class="field full"><label>名稱</label><input name="name" value="${esc(p.name)}" placeholder="例：2027 春季活動" required></div>
+    <div class="field"><label>開始日</label><input type="date" name="start" value="${p.start}" required></div>
+    <div class="field"><label>結束日（含當天）</label><input type="date" name="end" value="${p.end}" required></div>
+    <div class="field full"><label>衣服件數門檻（全店）</label><input type="number" name="clothesQty" min="1" step="1" value="${p.clothesQty}" required></div></div>
+    <div class="toolbar" style="justify-content:flex-end;margin:0"><button type="button" class="btn" onclick="closeModal()">取消</button><button class="btn primary">儲存</button></div></form>`);
+  $('#pdf').onsubmit = e => {
+    e.preventDefault(); const f = e.target;
+    const rec = { name: str(f.name.value), start: f.start.value, end: f.end.value, clothesQty: parseInt(f.clothesQty.value) };
+    if (rec.end < rec.start) return toast('結束日不能早於開始日', 'err');
+    if (!(rec.clothesQty > 0)) return toast('件數門檻要大於 0', 'err');
+    if (id) Object.assign(p, rec); else { const n = { id: uid(), ...rec }; db.periods.push(n); if (!db.currentPeriodId) db.currentPeriodId = n.id; }
+    save(); closeModal(); render();
+  };
+}
+function setCurrent(id) { db.currentPeriodId = id; homePeriodId = id; recFilter.periodId = id; save(); render(); }
+async function delPeriod(id) {
+  const p = db.periods.find(x => x.id === id);
+  if (!await confirmBox(`刪除活動期間「${p.name}」？（銷售紀錄不會被刪除）`, '刪除')) return;
+  db.periods = db.periods.filter(x => x.id !== id);
+  if (db.currentPeriodId === id) db.currentPeriodId = (db.periods[0] || {}).id || '';
+  save(); render();
+}
+
+/* =========================================================
+   備份／還原／設定
+   ========================================================= */
+const dateTag = () => today().replace(/-/g, '');
+const storeTag = () => (db.settings.store || '分店').replace(/[\\/:*?"<>|]/g, '');
+function renderData(app) {
+  const s = db.settings;
+  app.innerHTML = `<h2>💾 備份／設定</h2>${backupNotice()}
+    <div class="card"><h3>⚙️ 設定</h3><form id="setf"><div class="grid3">
+      <div class="field"><label>分店名稱</label><input name="store" value="${esc(s.store)}" placeholder="例：中山店"></div>
+      <div class="field"><label>床組門檻（每人，達到即算）</label><input type="number" name="bedThreshold" min="0" step="1" value="${s.bedThreshold}"></div>
+      <div class="field"><label>獎金比例 %</label><input type="number" name="rate" min="0" step="0.1" value="${s.rate}"></div></div>
+      <button class="btn primary">儲存設定</button></form></div>
+    <div class="datacards">
+      <div class="card"><h3>📤 匯出備份</h3><p>把全部資料（設定、員工、商品、活動期間、銷售紀錄）存成一個 Excel 檔。建議每次登記完都備份，存到隨身碟或雲端硬碟。<br>上次備份：${s.lastBackup ? new Date(s.lastBackup).toLocaleString('zh-TW') : '從未備份'}</p>
+        <button class="btn primary" onclick="exportBackup()">匯出備份 Excel</button></div>
+      <div class="card"><h3>📥 從備份還原</h3><p>選擇之前匯出的備份檔。<b>會用備份檔取代這台電腦目前的全部資料。</b>換電腦時用這個搬資料。</p>
+        <button class="btn" onclick="$('#fileRestore').click()">選擇備份檔還原</button></div>
+      <div class="card"><h3>🗑️ 清除全部資料</h3><p>刪除這台電腦上的所有資料。請先匯出備份。</p>
+        <button class="btn danger" onclick="wipeAll()">清除全部資料</button></div>
+    </div>`;
+  $('#setf').onsubmit = e => {
+    e.preventDefault(); const f = e.target;
+    s.store = str(f.store.value); s.bedThreshold = Math.max(0, Math.round(Number(f.bedThreshold.value) || 0)); s.rate = Math.max(0, Number(f.rate.value) || 0);
+    save(); toast('設定已儲存', 'ok'); render();
+  };
+}
+function exportBackup() {
+  if (typeof XLSX === 'undefined') return toast('Excel 元件還沒載入，請確認有網路後重新整理', 'err');
+  const wb = XLSX.utils.book_new();
+  const s = db.settings;
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['項目', '值'], ['分店名稱', s.store], ['床組門檻', s.bedThreshold], ['獎金比例%', s.rate], ['目前期間ID', db.currentPeriodId], ['備份時間', new Date().toLocaleString('zh-TW')], ['格式版本', 'commission_v1']]), '設定');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.staff.map(x => ({ ID: x.id, 姓名: x.name, 離職: x.hidden ? '是' : '' }))), '員工');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.products.map(x => ({ ID: x.id, 條碼: x.barcode, 商品名稱: x.name, 類別: CAT[x.cat], 原價: x.price }))), '商品');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.periods.map(x => ({ ID: x.id, 名稱: x.name, 開始日: x.start, 結束日: x.end, 衣服件數門檻: x.clothesQty }))), '活動期間');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.sales.map(x => ({ ID: x.id, 日期: x.date, 員工ID: x.staffId, 員工: staffName(x.staffId), 條碼: x.barcode, 商品名稱: x.name, 類別: CAT[x.cat], 原價: x.price, 件數: x.qty, 金額: amountOf(x), 建立時間: x.createdAt }))), '銷售紀錄');
+  XLSX.writeFile(wb, `獎金備份_${storeTag()}_${dateTag()}.xlsx`);
+  s.lastBackup = new Date().toISOString(); save(); toast('已匯出備份', 'ok'); render();
+}
+$('#fileRestore').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const wb = XLSX.read(await file.arrayBuffer());
+    const sh = n => { if (!wb.Sheets[n]) throw new Error(`找不到「${n}」工作表，這不是獎金備份檔`); return XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: '', raw: true }); };
+    const setRows = XLSX.utils.sheet_to_json(wb.Sheets['設定'] || {}, { header: 1, defval: '' });
+    const sv = k => (setRows.find(r => r[0] === k) || [])[1];
+    if (sv('格式版本') !== 'commission_v1') throw new Error('這不是獎金網站的備份檔');
+    const catOf = v => (str(v) === '床組' ? 'bed' : 'clothes');
+    const nd = emptyDb();
+    nd.settings.store = str(sv('分店名稱')); nd.settings.bedThreshold = Number(sv('床組門檻')) || 33000; nd.settings.rate = Number(sv('獎金比例%')) || 10;
+    nd.currentPeriodId = str(sv('目前期間ID'));
+    nd.staff = sh('員工').map(r => ({ id: str(r.ID), name: str(r['姓名']), hidden: str(r['離職']) === '是' }));
+    nd.products = sh('商品').map(r => ({ id: str(r.ID) || uid(), barcode: str(r['條碼']), name: str(r['商品名稱']), cat: catOf(r['類別']), price: Number(r['原價']) || 0 }));
+    nd.periods = sh('活動期間').map(r => ({ id: str(r.ID), name: str(r['名稱']), start: parseDate(r['開始日']), end: parseDate(r['結束日']), clothesQty: parseInt(r['衣服件數門檻']) || 0 }));
+    nd.sales = sh('銷售紀錄').map(r => ({ id: str(r.ID) || uid(), date: parseDate(r['日期']), staffId: str(r['員工ID']), barcode: str(r['條碼']), name: str(r['商品名稱']), cat: catOf(r['類別']), price: Number(r['原價']) || 0, qty: parseInt(r['件數']) || 0, createdAt: str(r['建立時間']) }));
+    if (!await confirmBox(`備份檔內容：員工 ${nd.staff.length} 人、商品 ${nd.products.length} 項、活動期間 ${nd.periods.length} 個、銷售紀錄 ${nd.sales.length} 筆。\n\n確定要用它取代這台電腦目前的全部資料？`, '取代並還原')) return;
+    nd.settings.lastBackup = new Date().toISOString();
+    db = nd; save(); homePeriodId = ''; recFilter.periodId = ''; toast('還原完成', 'ok'); render();
+  } catch (err) { toast('還原失敗：' + err.message, 'err'); }
+});
+async function wipeAll() {
+  if (!await confirmBox('確定要清除這台電腦上的全部獎金資料？\n無法復原，請先匯出備份！', '全部清除')) return;
+  db = emptyDb(); save(); render();
+}
+function exportReport(pid) {
+  if (typeof XLSX === 'undefined') return toast('Excel 元件還沒載入', 'err');
+  const p = db.periods.find(x => x.id === pid); const r = calcPeriod(p);
+  const wb = XLSX.utils.book_new();
+  const head = [[`${db.settings.store} 獎金報表`], [`期間：${p.name}（${p.start} ～ ${p.end}）`],
+    [`全店衣服 ${r.clothesQty} / ${r.clothesTh} 件：${r.clothesOk ? '達標' : '未達標'}`], [`床組門檻每人 ${r.bedTh}、比例 ${db.settings.rate}%（金額用原價）`], []];
+  const body = [['員工', '床組金額', '床組達標', '床組獎金', '衣服件數', '衣服金額', '衣服獎金', '獎金合計'],
+    ...r.people.map(x => [x.name, x.bedAmt, x.bedOk ? '是' : '否', x.bedBonus, x.clQty, x.clAmt, x.clBonus, x.total])];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([...head, ...body]), '每人獎金');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(productSummary(r.sales).map(x => ({ 類別: CAT[x.cat], 商品: x.name, 條碼: x.barcode, 原價: x.price, 數量: x.qty, 金額: x.amt }))), '商品統計');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r.sales.map(x => ({ 日期: x.date, 員工: staffName(x.staffId), 類別: CAT[x.cat], 商品: x.name, 條碼: x.barcode, 原價: x.price, 件數: x.qty, 金額: amountOf(x) }))), '明細');
+  XLSX.writeFile(wb, `獎金報表_${storeTag()}_${p.name.replace(/[\\/:*?"<>|]/g, '')}.xlsx`);
+}
+
+/* 關閉前提醒未備份 */
+window.addEventListener('beforeunload', e => {
+  const last = db.settings.lastBackup;
+  if (db.sales.some(s => !last || (s.createdAt || '') > last)) { e.preventDefault(); e.returnValue = ''; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modalBack').classList.contains('open')) closeModal(); });
+
+go();
+</script>
+</body>
+</html>
